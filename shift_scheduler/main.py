@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException, BackgroundTasks, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import Response
+from fastapi.responses import Response, FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 import sqlite3
 import pandas as pd
@@ -368,5 +369,15 @@ def export_schedule(year: int):
     return Response(content=csv_data, media_type="text/csv", headers={
         "Content-Disposition": f"attachment; filename=shift_schedule_{year}.csv"
     })
+
+# Serve React frontend static files (for Docker deployment)
+_frontend_dist = os.path.join(os.path.dirname(__file__), 'frontend', 'dist')
+if os.path.isdir(_frontend_dist):
+    app.mount('/assets', StaticFiles(directory=os.path.join(_frontend_dist, 'assets')), name='assets')
+
+    @app.get('/{full_path:path}', include_in_schema=False)
+    def serve_spa(full_path: str):
+        """Catch-all: serve index.html for all non-API paths (SPA routing)."""
+        return FileResponse(os.path.join(_frontend_dist, 'index.html'))
 
 # Run local test using: uvicorn main:app --reload

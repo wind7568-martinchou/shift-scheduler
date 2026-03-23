@@ -1,0 +1,13 @@
+services:
+  shift-scheduler:
+    build: .
+    container_name: shift-scheduler
+    restart: unless-stopped
+    ports:
+      - "8888:8000"   # NAS port 8888 -> container port 8000
+    volumes:
+      - ./data:/app/data   # Persist the SQLite database
+    environment:
+      - TZ=Asia/Taipei
+      - DATA_DIR=/app/data
+

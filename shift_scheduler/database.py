@@ -1,7 +1,9 @@
 import sqlite3
 import os
 
-DB_PATH = 'shift_scheduler.db'
+_data_dir = os.environ.get('DATA_DIR', os.path.dirname(os.path.abspath(__file__)))
+DB_PATH = os.path.join(_data_dir, 'shift_scheduler.db')
+
 
 def get_connection():
     return sqlite3.connect(DB_PATH)

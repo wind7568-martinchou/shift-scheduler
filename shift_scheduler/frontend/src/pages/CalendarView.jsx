@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Calendar, momentLocalizer } from 'react-big-calendar';
+import { Download } from 'lucide-react';
 import moment from 'moment';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import api from '../api';
@@ -149,6 +150,27 @@ export default function CalendarView() {
       }
   };
 
+  const handleExportCSV = () => {
+    if (!schedule.length) return;
+    const rows = schedule.filter(row => row.Date);
+    const header = ['備註 (Note)', '先休日期 (Leave Date)', '帳號 (Account)', '假別 (Type)', '實際值班日 (Work Date)'];
+    const lines = rows.map(row => [
+      `"${(row.Note || '').replace(/"/g, '""')}"`,
+      `"${row.Date || ''}"`,
+      `"${row.Account || ''}"`,
+      `"${row.Type || 'Shift_leave'}"`,
+      `"${row.Shift_work_date || ''}"`
+    ].join(','));
+    const csvContent = [header.join(','), ...lines].join('\n');
+    const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `calendar_leave_${year}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   const eventStyleGetter = (event) => {
     // Determine color based on the type of leave / holiday name
     let backgroundColor = 'rgba(255, 123, 114, 0.15)'; // Default soft red
@@ -201,7 +223,14 @@ export default function CalendarView() {
         <h1>📅 行事曆檢視 (先休查詢)</h1>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
           <button className="btn btn-primary" onClick={() => setAddingEvent(true)}>+ 新增手動排班</button>
-          <label style={{ color: 'var(--text-secondary)', marginLeft: '1rem' }}>選擇年份:</label>
+          <button
+            className="btn"
+            onClick={handleExportCSV}
+            style={{ border: '1px solid var(--panel-border)', color: 'var(--text-primary)', background: 'rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}
+          >
+            <Download size={16} /> 匯出 CSV
+          </button>
+          <label style={{ color: 'var(--text-secondary)', marginLeft: '0.5rem' }}>選擇年份:</label>
           <select value={year} onChange={e => setYear(Number(e.target.value))} style={{ width: '120px' }}>
             {[2026, 2027, 2028].map(y => <option key={y} value={y}>{y} 年</option>)}
           </select>

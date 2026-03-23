@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: 'http://localhost:8000/api', // FastAPI default port
+  baseURL: '/api', // Uses relative URL - works on any host
   headers: {
     'Content-Type': 'application/json',
   },
