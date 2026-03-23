@@ -1,13 +1,8 @@
-# Build the React frontend
-FROM node:20-alpine AS frontend-builder
-WORKDIR /app/frontend
-COPY shift_scheduler/frontend/package*.json ./
-RUN npm ci
-COPY shift_scheduler/frontend/ ./
-RUN npm run build
+# Production Dockerfile for Synology NAS
+# Uses a pre-built frontend to bypass npm building failures on NAS
 
 # Build the Python backend
-FROM python:3.11-slim
+FROM public.ecr.aws/docker/library/python:3.11-slim
 WORKDIR /app
 
 # Install Python dependencies
@@ -17,8 +12,9 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy backend code
 COPY shift_scheduler/ ./
 
-# Copy built frontend into a folder FastAPI will serve as static files
-COPY --from=frontend-builder /app/frontend/dist ./frontend/dist
+# Copy PRE-BUILT frontend from the local dist folder
+# Ensure you run 'npm run build' in shift_scheduler/frontend/ before building the image
+COPY shift_scheduler/frontend/dist ./frontend/dist
 
 # Create data directory for the SQLite database
 RUN mkdir -p /app/data
